@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대한민국 행정구역 지도</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+        }
+        #header {
+            padding: 20px 30px;
+            background-color: #0056b3;
+            color: white;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            border-bottom: 4px solid #004080;
+        }
+        #header h1 {
+            margin: 0;
+            font-size: 36px;
+            font-weight: bold;
+        }
+        #search-box {
+            margin-top: 15px;
+            text-align: center;
+        }
+        input[type="text"] {
+            width: 70%;
+            padding: 12px;
+            margin-right: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #007BFF;
+            outline: none;
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            background-color: #28a745;
+            color: white;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        #map-container {
+            display: flex;
+            flex-direction: row;
+            height: calc(100vh - 200px);
+        }
+        #map {
+            flex: 2.5;
+            height: 100%;
+            border-right: 3px solid #ddd;
+        }
+        #info-box {
+            flex: 1.25;
+            background-color: white;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+        .info-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .info-section-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0056b3;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+        .chart-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 30px;
+        }
+        .chart-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+        .chart-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        canvas {
+            width: 240px !important;
+            height: 230px !important;
+        }
+        #footer {
+            text-align: center;
+            padding: 15px;
+            background-color: #0056b3;
+            color: white;
+            font-size: 16px;
+            border-top: 4px solid #004080;
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1>대한민국 행정구역 지도</h1>
+        <div id="search-box">
+            <input type="text" id="search-input" placeholder="지역을 입력하세요..." />
+            <button id="search-button">검색</button>
+        </div>
+    </div>
+    <div id="map-container">
+        <div id="map"></div>
+        <div id="info-box">
+            <div class="info-section">
+                <div class="info-section-title">행정구역 정보</div>
+                <div id="info-content">
+                    <strong>이름:</strong> 경상북도<br>
+                    <strong>면적:</strong> 18424.1 km²<br>
+                    <strong>인구:</strong> 2590726 명<br>
+                    <strong>마스코트:</strong> 신나리<br>
+                    <strong>시목:</strong> 느티나무<br>
+                    <strong>시화:</strong> 백일홍<br>
+                    <strong>시조:</strong> 왜가리
+                </div>
+            </div>
+            <div class="info-section">
+                <div class="info-section-title">면적</div>
+                <div class="chart-container">
+                    <div class="chart-wrapper">
+                        <div class="chart-title">면적 비교</div>
+                        <canvas id="area-pie-chart"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <div class="chart-title">상위 5개 도시 - 면적</div>
+                        <canvas id="area-bar-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="info-section">
+                <div class="info-section-title">인구</div>
+                <div class="chart-container">
+                    <div class="chart-wrapper">
+                        <div class="chart-title">인구 비교</div>
+                        <canvas id="population-pie-chart"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <div class="chart-title">상위 5개 도시 - 인구</div>
+                        <canvas id="population-bar-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="footer">
+        © 데이터분석을위한파이썬응용 프로젝트 [2020U1214 송민규]
+    </div>
+    <script src="/static/js/map.js"></script>
+</body>
+</html>
